@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Associação Abrinco — Modelo de Negócio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --soil:#2B1D14;
+    --forest:#20402B;
+    --forest-deep:#173020;
+    --leaf:#7CA05C;
+    --leaf-soft:#DCE9CB;
+    --cream:#F7EFDC;
+    --cream-card:#FFFBF1;
+    --gold:#E3A63C;
+    --terracotta:#C1622D;
+    --terracotta-soft:#F1D3BE;
+    --ink:#2B1D14;
+    --ink-soft:#5B4A3B;
+    --line:#E4D8BE;
+    --shadow: 0 10px 30px -12px rgba(43,29,20,.25);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Public Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces', serif;
+    margin:0 0 .4em 0;
+    color:var(--soil);
+    letter-spacing:-.01em;
+  }
+  p{line-height:1.6;color:var(--ink-soft);}
+  a{color:inherit;}
+  ::selection{background:var(--gold);color:var(--soil);}
+
+  /* Layout shell */
+  .shell{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:260px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,var(--forest) 0%, var(--forest-deep) 100%);
+    color:#EFE8D6;
+    padding:28px 20px 28px 24px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:30px;
+  }
+  .brand svg{flex-shrink:0;}
+  .brand .name{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;color:#FFF6E4;line-height:1.15;}
+  .brand .sub{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf-soft);opacity:.8;}
+
+  nav.nav-list{display:flex;flex-direction:column;gap:2px;}
+  .nav-list a{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;
+    border-radius:9px;
+    font-size:.86rem;
+    font-weight:600;
+    color:#DCE6D2;
+    text-decoration:none;
+    opacity:.78;
+    transition:.18s ease;
+    border-left:3px solid transparent;
+  }
+  .nav-list a:hover{opacity:1;background:rgba(255,255,255,.06);}
+  .nav-list a.active{
+    opacity:1;
+    background:rgba(227,166,60,.14);
+    color:#FBEAC6;
+    border-left:3px solid var(--gold);
+  }
+  .nav-list .icon{font-size:1rem;width:18px;text-align:center;}
+
+  .sidebar-foot{
+    margin-top:24px;
+    padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.12);
+    font-size:.68rem;
+    color:#A9BFA0;
+    line-height:1.5;
+  }
+
+  /* Main content */
+  main{flex:1;min-width:0;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 40px;}
+
+  /* Hero */
+  .hero{
+    position:relative;
+    padding:88px 0 70px;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero .wrap{position:relative;z-index:2;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--terracotta);
+    background:var(--terracotta-soft);
+    padding:6px 14px;border-radius:999px;
+    margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(2.3rem,4.2vw,3.6rem);
+    font-weight:700;
+    max-width:14ch;
+    line-height:1.04;
+  }
+  .hero h1 em{font-style:italic;color:var(--forest);font-weight:600;}
+  .hero .lede{
+    max-width:56ch;
+    font-size:1.08rem;
+    margin-top:18px;
+    color:var(--ink-soft);
+  }
+  .hero-stats{
+    display:flex;gap:36px;flex-wrap:wrap;
+    margin-top:40px;
+  }
+  .stat .n{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:700;color:var(--forest);}
+  .stat .l{font-size:.76rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;}
+
+  .root-motif{
+    position:absolute;
+    right:-60px;top:-40px;
+    width:420px;height:420px;
+    opacity:.9;
+    z-index:1;
+  }
+
+  /* Section generic */
+  section{padding:64px 0;border-bottom:1px solid var(--line);}
+  .section-head{margin-bottom:34px;max-width:70ch;}
+  .kicker{
+    font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--forest);margin-bottom:8px;display:block;
+  }
+
+  /* Values / mission cards */
+  .mvv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .mvv-card{
+    background:var(--cream-card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 24px;
+    box-shadow:var(--shadow);
+  }
+  .mvv-card .glyph{
+    width:40px;height:40px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.15rem;margin-bottom:14px;
+  }
+  .mvv-card.missao .glyph{background:var(--terracotta-soft);color:var(--terracotta);}
+  .mvv-card.visao .glyph{background:var(--leaf-soft);color:var(--forest);}
+  .mvv-card.valores .glyph{background:#FBEAC6;color:#9C6D14;}
+  .mvv-card h3{font-size:1.1rem;}
+  .valores-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px;}
+  .valores-list li{font-size:.88rem;color:var(--ink-soft);padding-left:18px;position:relative;}
+  .valores-list li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:2px;background:var(--gold);}
+
+  /* Canvas grid — classic 9-block business model canvas */
+  .canvas{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    grid-template-rows:auto auto;
+    gap:14px;
+  }
+  .cnv{
+    border-radius:14px;
+    padding:20px;
+    color:#fff;
+    position:relative;
+    box-shadow:var(--shadow);
+    min-height:170px;
+  }
+  .cnv .tag{
+    font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    opacity:.85;margin-bottom:10px;display:block;
+  }
+  .cnv ul{margin:0;padding-left:16px;font-size:.8rem;line-height:1.55;}
+  .cnv ul li{margin-bottom:2px;}
+  .c-partners{grid-column:1/2;grid-row:1/3;background:var(--forest);}
+  .c-activities{grid-column:2/3;grid-row:1/2;background:#3D5C3A;}
+  .c-resources{grid-column:2/3;grid-row:2/3;background:#3D5C3A;}
+  .c-value{grid-column:3/4;grid-row:1/3;background:var(--terracotta);display:flex;flex-direction:column;justify-content:center;}
+  .c-value p{color:#FFF3E6;font-family:'Fraunces',serif;font-style:italic;font-size:.95rem;line-height:1.5;}
+  .c-relationship{grid-column:4/5;grid-row:1/2;background:#B4832F;}
+  .c-channels{grid-column:4/5;grid-row:2/3;background:#B4832F;}
+  .c-segments{grid-column:5/6;grid-row:1/3;background:var(--forest-deep);}
+  .canvas-bottom{
+    grid-column:1/6;
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:0;
+  }
+  .c-costs{background:#6B4A2F;}
+  .c-revenue{background:#8C5A22;}
+
+  /* Detail sections with icon header */
+  .detail-block{
+    background:var(--cream-card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:32px 34px;
+    box-shadow:var(--shadow);
+  }
+  .detail-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+  .detail-head .ico{
+    width:46px;height:46px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;flex-shrink:0;
+  }
+  .detail-head h2{font-size:1.5rem;margin:0;}
+  .subgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;}
+  .subgrid h4{
+    font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--forest);margin-bottom:10px;
+  }
+  .subgrid ul{margin:0;padding-left:18px;color:var(--ink-soft);font-size:.92rem;line-height:1.75;}
+  .subgrid.cols-3{grid-template-columns:repeat(3,1fr);}
+
+  /* Segments pills */
+  .pill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .pill-card{
+    border-radius:14px;padding:20px;
+    background:linear-gradient(160deg,var(--leaf-soft),#EFF6E7);
+    border:1px solid #D3E4C2;
+  }
+  .pill-card h4{margin:0 0 10px;font-size:.95rem;color:var(--forest);}
+  .pill-card ul{margin:0;padding-left:16px;font-size:.85rem;color:var(--ink-soft);line-height:1.7;}
+
+  /* Cost / revenue */
+  .money-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .money-card{border-radius:14px;padding:22px;border:1px solid var(--line);background:var(--cream-card);}
+  .money-card.fixed{border-top:4px solid var(--terracotta);}
+  .money-card.variable{border-top:4px solid var(--gold);}
+  .money-card h4{font-size:.9rem;color:var(--soil);}
+  .money-card ul{margin:0;padding-left:16px;font-size:.87rem;color:var(--ink-soft);line-height:1.7;}
+  .strategy-strip{
+    margin-top:20px;background:var(--forest);color:#EFE8D6;border-radius:14px;padding:22px 26px;
+  }
+  .strategy-strip h4{color:#F5E6BE;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+  .strategy-strip ul{margin:0;padding-left:18px;font-size:.88rem;line-height:1.8;color:#DCE6D2;}
+
+  /* Revenue lines */
+  .revenue-lines{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+  .rline{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:10px;background:#FBF4E2;border:1px solid var(--line);}
+  .rline .dot{width:10px;height:10px;border-radius:50%;background:var(--terracotta);flex-shrink:0;}
+  .rline span.t{font-weight:700;font-size:.88rem;color:var(--soil);}
+  .rline span.d{font-size:.82rem;color:var(--ink-soft);}
+
+  footer{padding:40px 0 60px;text-align:center;}
+  footer p{font-size:.8rem;color:var(--ink-soft);}
+
+  @media (max-width:900px){
+    .shell{flex-direction:column;}
+    .sidebar{position:relative;width:100%;height:auto;}
+    .canvas{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+    .c-partners,.c-value,.c-segments{grid-column:auto;grid-row:auto;min-height:140px;}
+    .canvas-bottom{grid-template-columns:1fr;}
+    .mvv-grid{grid-template-columns:1fr;}
+    .subgrid,.subgrid.cols-3{grid-template-columns:1fr;}
+    .pill-grid{grid-template-columns:1fr;}
+    .money-grid{grid-template-columns:1fr;}
+    .wrap{padding:0 22px;}
+    .root-motif{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <circle cx="17" cy="17" r="16" fill="#E3A63C"/>
+        <path d="M17 6c4 3 6 7 6 11a6 6 0 1 1-12 0c0-4 2-8 6-11Z" fill="#20402B"/>
+        <path d="M17 10c2.4 2 3.6 4.3 3.6 6.6A3.6 3.6 0 1 1 13.4 16.6c0-2.3 1.2-4.6 3.6-6.6Z" fill="#7CA05C"/>
+      </svg>
+      <div>
+        <div class="name">Abrinco</div>
+        <div class="sub">Agroindústria de mandioca</div>
+      </div>
+    </div>
+    <nav class="nav-list" id="navList">
+      <a href="#inicio" class="icon-link active"><span class="icon">◆</span>Início</a>
+      <a href="#sobre" class="icon-link"><span class="icon">✎</span>Sobre a empresa</a>
+      <a href="#mvv" class="icon-link"><span class="icon">✺</span>Missão · Visão · Valores</a>
+      <a href="#canvas" class="icon-link"><span class="icon">▦</span>Modelo Canvas</a>
+      <a href="#parceiros" class="icon-link"><span class="icon">⛓</span>Parceiros chave</a>
+      <a href="#atividades" class="icon-link"><span class="icon">⚙</span>Atividades chave</a>
+      <a href="#recursos" class="icon-link"><span class="icon">◈</span>Recursos chave</a>
+      <a href="#proposta" class="icon-link"><span class="icon">♥</span>Proposta de valor</a>
+      <a href="#relacionamento" class="icon-link"><span class="icon">☎</span>Relacionamento</a>
+      <a href="#canais" class="icon-link"><span class="icon">⛟</span>Canais</a>
+      <a href="#segmentos" class="icon-link"><span class="icon">☺</span>Segmentos de clientes</a>
+      <a href="#custos" class="icon-link"><span class="icon">−</span>Estrutura de custos</a>
+      <a href="#receita" class="icon-link"><span class="icon">＋</span>Fontes de receita</a>
+    </nav>
+    <div class="sidebar-foot">
+      Plano de Negócios — Associação Abrinco<br>Maragogipe · Bahia
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+      <svg class="root-motif" viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="150" fill="#F1D3BE" opacity=".55"/>
+        <circle cx="200" cy="200" r="115" fill="#E3A63C" opacity=".4"/>
+        <circle cx="200" cy="200" r="80" fill="#DCE9CB" opacity=".7"/>
+        <circle cx="200" cy="200" r="46" fill="#7CA05C" opacity=".55"/>
+        <g stroke="#20402B" stroke-width="1.4" opacity=".35">
+          <line x1="200" y1="50" x2="200" y2="350"/>
+          <line x1="50" y1="200" x2="350" y2="200"/>
+          <line x1="94" y1="94" x2="306" y2="306"/>
+          <line x1="306" y1="94" x2="94" y2="306"/>
+        </g>
+      </svg>
+      <div class="wrap">
+        <span class="eyebrow">Plano de negócio · Modelo Canvas</span>
+        <h1>Da raiz da mandioca ao <em>valor</em> da agricultura familiar</h1>
+        <p class="lede">Associação Abrinco — Maragogipe, Bahia. Industrialização sustentável da mandioca com foco em qualidade, rastreabilidade e fortalecimento da economia local, em parceria com UFRB, EMBRAPA, governo do estado e prefeitura.</p>
+        <div class="hero-stats">
+          <div class="stat"><div class="n">6</div><div class="l">parceiros institucionais</div></div>
+          <div class="stat"><div class="n">9</div><div class="l">blocos do canvas</div></div>
+          <div class="stat"><div class="n">2028</div><div class="l">horizonte da visão</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="sobre">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Sobre a empresa</span>
+          <h2>Uma iniciativa pioneira no Recôncavo baiano</h2>
+        </div>
+        <div class="detail-block">
+          <p>A Associação Abrinco surge como uma iniciativa pioneira, dedicada à produção e comercialização de derivados de mandioca com foco em qualidade, sustentabilidade e valorização da cadeia produtiva local. Situada em Maragogipe, na Bahia, a agroindústria representa uma importante fonte de geração de renda para agricultores familiares da região.</p>
+          <p>A mandioca, um dos pilares da agricultura familiar no Brasil, apresenta-se como matéria-prima versátil e estratégica para o desenvolvimento de produtos inovadores e sustentáveis. Por meio de parcerias estratégicas com UFRB, EMBRAPA, Governo do Estado e Prefeitura de Maragogipe, a Abrinco consolida um modelo de negócio que integra conhecimento técnico, apoio financeiro e acesso a mercados institucionais.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSÃO VISÃO VALORES -->
+    <section id="mvv">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Direcionamento estratégico</span>
+          <h2>Missão, visão e valores</h2>
+        </div>
+        <div class="mvv-grid">
+          <div class="mvv-card missao">
+            <div class="glyph">◎</div>
+            <h3>Missão</h3>
+            <p>Promover o desenvolvimento socioeconômico através da industrialização sustentável da mandioca, gerando produtos de alta qualidade que valorizem a agricultura familiar e a cultura regional, contribuindo para a segurança alimentar e o fortalecimento do agronegócio local.</p>
+          </div>
+          <div class="mvv-card visao">
+            <div class="glyph">◈</div>
+            <h3>Visão</h3>
+            <p>Ser reconhecida, até 2028, como referência regional na produção sustentável de derivados de mandioca, com produtos de alto valor agregado e processos que respeitem o meio ambiente e promovam o desenvolvimento social das comunidades envolvidas.</p>
+          </div>
+          <div class="mvv-card valores">
+            <div class="glyph">♥</div>
+            <h3>Valores</h3>
+            <ul class="valores-list">
+              <li>Sustentabilidade ambiental e social</li>
+              <li>Compromisso com a qualidade dos produtos</li>
+              <li>Valorização da agricultura familiar</li>
+              <li>Transparência nas relações comerciais</li>
+              <li>Inovação e melhoria contínua</li>
+              <li>Respeito à cultura e tradições locais</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANVAS VISUAL -->
+    <section id="canvas">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Visão geral</span>
+          <h2>Modelo de negócio Canvas</h2>
+          <p>Os nove blocos do Business Model Canvas, num único painel gerencial.</p>
+        </div>
+        <div class="canvas">
+          <div class="cnv c-partners">
+            <span class="tag">Parceiros chave</span>
+            <ul><li>UFRB</li><li>EMBRAPA Mandioca e Fruticultura</li><li>Bahia Produtiva (Governo do Estado)</li><li>Prefeitura de Maragogipe</li><li>UNICAF</li><li>Votorantim</li></ul>
+          </div>
+          <div class="cnv c-activities">
+            <span class="tag">Atividades chave</span>
+            <ul><li>Compra de raízes de mandioca</li><li>Produção de derivados</li><li>Gestão administrativa</li><li>Gestão de vendas</li><li>Controle de qualidade</li></ul>
+          </div>
+          <div class="cnv c-resources">
+            <span class="tag">Recursos chave</span>
+            <ul><li>Infraestrutura de produção</li><li>Matéria-prima de qualidade</li><li>Transporte próprio</li><li>Mão de obra capacitada</li><li>Certificações e licenças</li></ul>
+          </div>
+          <div class="cnv c-value">
+            <span class="tag">Proposta de valor</span>
+            <p>"Produtos 100% naturais, com manuseio de qualidade, sem riscos ao consumidor, marca própria e valorização da cultura local."</p>
+          </div>
+          <div class="cnv c-relationship">
+            <span class="tag">Relacionamento</span>
+            <ul><li>Atendimento via celular</li><li>WhatsApp e e-mail</li><li>Feiras e eventos</li><li>Fidelização por qualidade</li></ul>
+          </div>
+          <div class="cnv c-channels">
+            <span class="tag">Canais</span>
+            <ul><li>Eventos e exposições</li><li>Transporte próprio</li><li>Catálogo de produtos</li><li>Redes sociais</li></ul>
+          </div>
+          <div class="cnv c-segments">
+            <span class="tag">Segmentos de clientes</span>
+            <ul><li>Consumidores finais locais</li><li>Mercados institucionais</li><li>Restaurantes regionais</li><li>Pequenos varejistas</li><li>Turistas</li></ul>
+          </div>
+          <div class="canvas-bottom">
+            <div class="cnv c-costs">
+              <span class="tag">Estrutura de custos</span>
+              <ul><li>Matéria-prima e mão de obra</li><li>Manutenção de equipamentos</li><li>Energia, água, embalagens</li><li>Transporte, marketing e certificações</li></ul>
+            </div>
+            <div class="cnv c-revenue">
+              <span class="tag">Fontes de receita</span>
+              <ul><li>Farinha, beiju e tapioca</li><li>Contratos PNAE / PAA</li><li>Restaurantes e feiras</li><li>Venda direta e subprodutos</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARCEIROS -->
+    <section id="parceiros">
+      <div class="wrap">
+        <div class="detail-block">
+          <div class="detail-head">
+            <div class="ico" style="background:var(--leaf-soft);color:var(--forest);">⛓</div>
+            <h2>Parceiros chave</h2>
+          </div>
+          <div class="subgrid">
+            <div>
+              <h4>Principais parceiros</h4>
+              <ul>
+                <li><strong>UFRB</strong> — suporte técnico-científico, capacitação e desenvolvimento de novos produtos</li>
+                <li><strong>EMBRAPA Mandioca e Fruticultura</strong> — transferência de tecnologia, pesquisa agronômica e melhoramento genético</li>
+                <li><strong>Bahia Produtiva</strong> (Governo do Estado) — financiamento, fomento e assistência técnica</li>
+                <li><strong>Prefeitura de Maragogipe</strong> — apoio institucional, infraestrutura e facilitação burocrática</li>
+                <li><strong>UNICAF</strong> — apoio cooperativo e rede de produtores</li>
+                <li><strong>Votorantim</strong> — apoio a projetos sociais e sustentáveis</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Benefícios das parcerias</h4>
+              <ul>
+                <li>Acesso a conhecimento técnico especializado</li>
+                <li>Capacitação contínua dos associados</li>
+                <li>Acesso a recursos financeiros e infraestrutura</li>
+                <li>Melhoria da qualidade dos produtos</li>
+                <li>Facilitação do acesso a mercados institucionais</li>
+                <li>Desenvolvimento de novas tecnologias e processos</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATIVIDADES -->
+    <section id="atividades">
+      <div class="wrap">
+        <div class="detail-block">
+          <div class="detail-head">
+            <div class="ico" style="background:var(--terracotta-soft);color:var(--terracotta);">⚙</div>
+            <h2>Atividades chave</h2>
+          </div>
+          <div class="subgrid cols-3">
+            <div>
+              <h4>Produção</h4>
+              <ul>
+                <li>Compra e seleção de raízes</li>
+                <li>Processamento e beneficiamento</li>
+                <li>Produção de derivados</li>
+                <li>Embalagem e rotulagem</li>
+                <li>Controle de qualidade</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Gestão</h4>
+              <ul>
+                <li>Administração financeira e contábil</li>
+                <li>Gestão de estoque e logística</li>
+                <li>Gestão de recursos humanos</li>
+                <li>Planejamento estratégico</li>
+                <li>Captação de recursos</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Comercialização</h4>
+              <ul>
+                <li>Vendas e relacionamento com clientes</li>
+                <li>Marketing e divulgação</li>
+                <li>Feiras e eventos</li>
+                <li>Canais de distribuição</li>
+                <li>Atendimento pós-venda</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECURSOS -->
+    <section id="recursos">
+      <div class="wrap">
+        <div class="detail-block">
+          <div class="detail-head">
+            <div class="ico" style="background:#FBEAC6;color:#9C6D14;">◈</div>
+            <h2>Recursos chave</h2>
+          </div>
+          <div class="subgrid">
+            <div>
+              <h4>Físicos</h4>
+              <ul>
+                <li>Unidade de processamento e beneficiamento</li>
+                <li>Equipamentos específicos para mandioca</li>
+                <li>Veículos para transporte</li>
+                <li>Sistemas de armazenamento</li>
+              </ul>
+              <h4 style="margin-top:18px;">Financeiros</h4>
+              <ul>
+                <li>Capital de giro</li>
+                <li>Fundo de reserva da associação</li>
+                <li>Linhas de crédito rurais</li>
+                <li>Recursos de projetos governamentais</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Intelectuais</h4>
+              <ul>
+                <li>Conhecimento técnico sobre mandioca e derivados</li>
+                <li>Marca própria e identidade visual</li>
+                <li>Receitas e processos desenvolvidos</li>
+                <li>Certificações e registros sanitários</li>
+              </ul>
+              <h4 style="margin-top:18px;">Humanos</h4>
+              <ul>
+                <li>Associados capacitados em diferentes áreas</li>
+                <li>Produtores rurais especializados</li>
+                <li>Técnicos de processamento de alimentos</li>
+                <li>Equipe de gestão, vendas e marketing</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPOSTA DE VALOR -->
+    <section id="proposta">
+      <div class="wrap">
+        <div class="detail-block">
+          <div class="detail-head">
+            <div class="ico" style="background:var(--terracotta);color:#fff;">♥</div>
+            <h2>Proposta de valor</h2>
+          </div>
+          <p style="font-family:'Fraunces',serif;font-style:italic;font-size:1.15rem;color:var(--soil);max-width:60ch;">"Produtos derivados da mandioca 100% naturais, com alta qualidade, segurança alimentar e que promovem a valorização da cultura local e da agricultura familiar."</p>
+          <div class="subgrid" style="margin-top:24px;">
+            <div>
+              <h4>Diferenciais do produto</h4>
+              <ul>
+                <li><strong>Naturalidade</strong> — sem conservantes ou aditivos artificiais</li>
+                <li><strong>Qualidade superior</strong> — manuseio e produção com diferencial competitivo</li>
+                <li><strong>Segurança alimentar</strong> — sem riscos químicos, biológicos ou físicos</li>
+                <li><strong>Identidade local</strong> — tradição e cultura da região</li>
+                <li><strong>Sustentabilidade</strong> — processos ambientalmente responsáveis</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Benefícios para os clientes</h4>
+              <ul>
+                <li>Acesso a produtos tradicionais com qualidade certificada</li>
+                <li>Alimentos saudáveis e nutritivos</li>
+                <li>Contribuição para a economia local</li>
+                <li>Garantia de origem e rastreabilidade</li>
+                <li>Conexão com a cultura alimentar brasileira</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELACIONAMENTO -->
+    <section id="relacionamento">
+      <div class="wrap">
+        <div class="detail-block">
+          <div class="detail-head">
+            <div class="ico" style="background:#FBEAC6;color:#9C6D14;">☎</div>
+            <h2>Relacionamento com clientes</h2>
+          </div>
+          <div class="subgrid cols-3">
+            <div>
+              <h4>Canais de comunicação</h4>
+              <ul>
+                <li>Atendimento por telefone</li>
+                <li>WhatsApp direto</li>
+                <li>E-mail para pedidos e feedback</li>
+                <li>Redes sociais e site institucional</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Estratégias de relacionamento</h4>
+              <ul>
+                <li>Comunicação transparente</li>
+                <li>Educação sobre usos da mandioca</li>
+                <li>Visitas guiadas à unidade produtiva</li>
+                <li>Programas de fidelidade</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Pós-venda</h4>
+              <ul>
+                <li>Acompanhamento da satisfação</li>
+                <li>Canal para reclamações e sugestões</li>
+                <li>Pesquisas de satisfação periódicas</li>
+                <li>Resolução ágil de problemas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANAIS -->
+    <section id="canais">
+      <div class="wrap">
+        <div class="detail-block">
+          <div class="detail-head">
+            <div class="ico" style="background:var(--leaf-soft);color:var(--forest);">⛟</div>
+            <h2>Canais</h2>
+          </div>
+          <div class="subgrid">
+            <div>
+              <h4>Distribuição</h4>
+              <ul>
+                <li>Venda direta na unidade de produção</li>
+                <li>Transporte próprio para entregas</li>
+                <li>Feiras e exposições regionais</li>
+                <li>Parcerias com varejistas locais</li>
+                <li>Programas institucionais (escolas e entidades)</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Comunicação e marketing</h4>
+              <ul>
+                <li>Catálogo impresso e digital</li>
+                <li>Redes sociais com receitas e informações</li>
+                <li>Parcerias com chefs locais</li>
+                <li>Eventos gastronômicos</li>
+                <li>Material promocional em pontos turísticos</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEGMENTOS -->
+    <section id="segmentos">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Para quem</span>
+          <h2>Segmentos de clientes</h2>
+        </div>
+        <div class="pill-grid">
+          <div class="pill-card">
+            <h4>Consumidores finais</h4>
+            <ul>
+              <li>Moradores locais que valorizam produtos tradicionais</li>
+              <li>Consumidores de alimentação saudável</li>
+              <li>Famílias que buscam produtos sem conservantes</li>
+              <li>Turistas interessados em produtos típicos</li>
+              <li>Consumidores com consciência socioambiental</li>
+            </ul>
+          </div>
+          <div class="pill-card">
+            <h4>Clientes institucionais</h4>
+            <ul>
+              <li>Escolas públicas (via PNAE)</li>
+              <li>Hospitais e centros de saúde</li>
+              <li>Programas de assistência alimentar</li>
+              <li>Órgãos públicos e prefeituras</li>
+              <li>ONGs e instituições de caridade</li>
+            </ul>
+          </div>
+          <div class="pill-card">
+            <h4>Estabelecimentos comerciais</h4>
+            <ul>
+              <li>Restaurantes de culinária regional</li>
+              <li>Pequenos mercados e mercearias</li>
+              <li>Lojas de produtos naturais</li>
+              <li>Hotéis e pousadas da região</li>
+              <li>Feiras livres e mercados municipais</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOS -->
+    <section id="custos">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Gestão financeira</span>
+          <h2>Estrutura de custos</h2>
+        </div>
+        <div class="money-grid">
+          <div class="money-card fixed">
+            <h4>Custos fixos</h4>
+            <ul>
+              <li>Salários e encargos dos colaboradores permanentes</li>
+              <li>Manutenção das instalações</li>
+              <li>Despesas administrativas (água, luz, internet, telefone)</li>
+              <li>Seguros e licenças</li>
+              <li>Depreciação de equipamentos</li>
+              <li>Marketing e divulgação contínua</li>
+            </ul>
+          </div>
+          <div class="money-card variable">
+            <h4>Custos variáveis</h4>
+            <ul>
+              <li>Aquisição de matéria-prima (raízes de mandioca)</li>
+              <li>Mão de obra temporária em picos de produção</li>
+              <li>Embalagens e rotulagem</li>
+              <li>Combustível e logística de distribuição</li>
+              <li>Insumos para processamento</li>
+              <li>Participação em feiras e eventos</li>
+            </ul>
+          </div>
+        </div>
+        <div class="strategy-strip">
+          <h4>Estratégias de otimização de custos</h4>
+          <ul>
+            <li>Parcerias com produtores locais para fornecimento regular e preços justos</li>
+            <li>Aproveitamento integral da mandioca, reduzindo desperdícios</li>
+            <li>Uso de tecnologias que aumentem a eficiência produtiva</li>
+            <li>Compras coletivas para melhores preços em insumos</li>
+            <li>Ajuste da produção conforme sazonalidade</li>
+            <li>Investimento em equipamentos que reduzam o consumo de energia</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECEITA -->
+    <section id="receita">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Gestão financeira</span>
+          <h2>Fontes de receita</h2>
+        </div>
+        <div class="revenue-lines">
+          <div class="rline"><span class="dot"></span><span class="t">Produtos básicos</span><span class="d">Farinha de mandioca, tapioca e goma</span></div>
+          <div class="rline"><span class="dot"></span><span class="t">Produtos especiais</span><span class="d">Beijus artesanais, bolos e biscoitos de polvilho</span></div>
+          <div class="rline"><span class="dot"></span><span class="t">Linha premium</span><span class="d">Embalagens diferenciadas para presente</span></div>
+          <div class="rline"><span class="dot"></span><span class="t">Produtos institucionais</span><span class="d">Fornecimento em maior escala para programas governamentais (PNAE, PAA)</span></div>
+          <div class="rline"><span class="dot"></span><span class="t">Subprodutos</span><span class="d">Aproveitamento de resíduos do processamento</span></div>
+        </div>
+        <div class="subgrid" style="margin-top:32px;">
+          <div>
+            <h4>Estratégias de precificação</h4>
+            <ul>
+              <li><strong>Preço justo</strong> — valor acessível para produtos básicos</li>
+              <li><strong>Valor agregado</strong> — preços premium para linhas artesanais</li>
+              <li><strong>Volume</strong> — descontos para compras institucionais</li>
+              <li><strong>Sazonalidade</strong> — ajuste conforme disponibilidade de matéria-prima</li>
+              <li><strong>Embalagens diferenciadas</strong> — opções para presentes e datas comemorativas</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Oportunidades de expansão</h4>
+            <ul>
+              <li>Novos produtos derivados de mandioca</li>
+              <li>Expansão para mercados regionais e nacionais</li>
+              <li>Turismo rural e gastronômico</li>
+              <li>Parcerias com restaurantes para pratos típicos</li>
+              <li>Exportação para mercados específicos</li>
+              <li>Cursos e oficinas sobre processamento de mandioca</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Plano de Negócios Canvas — Associação Abrinco · Agroindústria de Mandioca · Maragogipe, Bahia</p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  const links = document.querySelectorAll('#navList a');
+  const sections = Array.from(links).map(l => document.querySelector(l.getAttribute('href')));
+  function onScroll(){
+    let idx = 0;
+    const y = window.scrollY + 120;
+    sections.forEach((s,i)=>{ if(s && s.offsetTop <= y) idx = i; });
+    links.forEach(l=>l.classList.remove('active'));
+    links[idx].classList.add('active');
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+</script>
+</body>
+</html>
